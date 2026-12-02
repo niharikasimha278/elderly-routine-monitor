@@ -1,0 +1,395 @@
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Elderly Routine Monitor | Dashboard</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+
+    <!-- TOP NAVIGATION -->
+    <header class="topbar">
+        <div class="topbar-content">
+
+            <div>
+                <h1>Elderly Routine Monitor</h1>
+                <p>Daily care and activity management</p>
+            </div>
+
+            <div class="topbar-actions">
+                <button type="button"
+                        class="secondary-button"
+                        id="refreshButton">
+                    Refresh
+                </button>
+
+                <form action="{{ url_for('logout') }}" method="POST">
+                    <button type="submit" class="logout-button">
+                        Logout
+                    </button>
+                </form>
+            </div>
+
+        </div>
+    </header>
+
+
+    <!-- MAIN DASHBOARD -->
+    <main class="container">
+
+        <!-- PROFILE INFORMATION -->
+        <section class="card profile-card">
+
+            <div class="profile-details">
+                <span class="section-label">MY PROFILE</span>
+
+                <h2 id="profileName">Loading profile...</h2>
+
+                <p>
+                    Profile ID:
+                    <strong id="profileId">-</strong>
+                </p>
+
+                <p>
+                    Age:
+                    <strong id="profileAge">-</strong>
+                </p>
+
+                <p class="muted" id="todayDate"></p>
+            </div>
+
+        </section>
+
+
+        <!-- STATISTICS -->
+        <section class="stats-grid">
+
+            <div class="stat-card">
+                <div class="stat-icon">📋</div>
+                <p>Total Activities</p>
+                <h2 id="totalActivities">0</h2>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon">👨‍👩‍👧</div>
+                <p>Family Members</p>
+                <h2 id="totalFamily">0</h2>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon">🔔</div>
+                <p>Total Alerts</p>
+                <h2 id="totalAlerts">0</h2>
+            </div>
+
+        </section>
+
+
+        <!-- TODAY'S ROUTINE -->
+        <section class="card">
+
+            <div class="section-heading">
+                <div>
+                    <span class="section-label">DAILY OVERVIEW</span>
+                    <h2>Today's Routine</h2>
+                </div>
+            </div>
+
+            <div class="today-grid">
+
+                <div class="today-item">
+                    <p>Scheduled</p>
+                    <h2 id="scheduledCount">0</h2>
+                </div>
+
+                <div class="today-item completed-item">
+                    <p>Completed</p>
+                    <h2 id="completedCount">0</h2>
+                </div>
+
+                <div class="today-item pending-item">
+                    <p>Pending</p>
+                    <h2 id="pendingCount">0</h2>
+                </div>
+
+                <div class="today-item missed-item">
+                    <p>Missed</p>
+                    <h2 id="missedCount">0</h2>
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- ACTIVITY MANAGEMENT -->
+        <section class="card">
+
+            <div class="section-heading">
+                <div>
+                    <span class="section-label">ROUTINE MANAGEMENT</span>
+                    <h2>Manage Activities</h2>
+                    <p class="muted">
+                        Add and manage daily activities.
+                    </p>
+                </div>
+            </div>
+
+
+            <!-- ADD / EDIT ACTIVITY FORM -->
+            <form id="activityForm">
+
+                <div class="form-grid">
+
+                    <div class="form-group">
+                        <label for="activityName">
+                            Activity Name
+                        </label>
+
+                        <input
+                            type="text"
+                            id="activityName"
+                            placeholder="Example: Take medicine"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="activityTime">
+                            Activity Time
+                        </label>
+
+                        <input
+                            type="text"
+                            id="activityTime"
+                            placeholder="Example: 08:30 AM"
+                            pattern="(0[1-9]|1[0-2]):[0-5][0-9] (AM|PM)"
+                            title="Enter time like 08:30 AM or 07:45 PM"
+                            required
+                        >
+
+                        <small>Use 12-hour format with AM/PM.</small>
+                    </div>
+
+                </div>
+
+                <div class="form-actions">
+
+                    <button type="submit" class="primary-button">
+                        Add Activity
+                    </button>
+
+                    <button
+                        type="button"
+                        id="cancelActivityEdit"
+                        class="secondary-button"
+                        style="display: none;">
+                        Cancel
+                    </button>
+
+                </div>
+
+            </form>
+
+
+            <!-- ACTIVITY TABLE -->
+            <div class="table-container">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>Activity</th>
+                            <th>Time</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="activityTable">
+
+                        <tr>
+                            <td colspan="4" class="empty-state">
+                                Loading activities...
+                            </td>
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+
+        <!-- WEEKLY REPORT -->
+        <section class="card">
+
+            <div class="section-heading">
+                <div>
+                    <span class="section-label">PERFORMANCE</span>
+                    <h2>Weekly Report</h2>
+                    <p class="muted">
+                        View your weekly activity performance.
+                    </p>
+                </div>
+            </div>
+
+
+            <div class="weekly-stats">
+
+                <div>
+                    <p>Total Scheduled</p>
+                    <h3 id="weeklyScheduled">0</h3>
+                </div>
+
+                <div>
+                    <p>Total Completed</p>
+                    <h3 id="weeklyCompleted">0</h3>
+                </div>
+
+                <div>
+                    <p>Total Missed</p>
+                    <h3 id="weeklyMissed">0</h3>
+                </div>
+
+            </div>
+
+
+            <div class="chart-container">
+                <canvas id="weeklyChart"></canvas>
+            </div>
+
+        </section>
+
+
+        <!-- FAMILY MEMBER MANAGEMENT -->
+        <section class="card">
+
+            <div class="section-heading">
+                <div>
+                    <span class="section-label">EMERGENCY CONTACTS</span>
+                    <h2>Family Members</h2>
+                    <p class="muted">
+                        Manage family members who receive alerts.
+                    </p>
+                </div>
+            </div>
+
+
+            <!-- ADD / EDIT FAMILY MEMBER -->
+            <form id="familyForm">
+
+                <div class="form-grid">
+
+                    <div class="form-group">
+                        <label for="familyName">
+                            Family Member Name
+                        </label>
+
+                        <input
+                            type="text"
+                            id="familyName"
+                            placeholder="Enter family member name"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="familyPhone">
+                            Phone Number
+                        </label>
+
+                        <input
+                            type="tel"
+                            id="familyPhone"
+                            placeholder="Enter phone number"
+                            required
+                        >
+                    </div>
+
+                </div>
+
+
+                <div class="form-actions">
+
+                    <button type="submit" class="primary-button">
+                        Add Family Member
+                    </button>
+
+                    <button
+                        type="button"
+                        id="cancelFamilyEdit"
+                        class="secondary-button"
+                        style="display: none;">
+                        Cancel
+                    </button>
+
+                </div>
+
+            </form>
+
+
+            <!-- FAMILY LIST -->
+            <div id="familyList" class="family-list">
+
+                <p class="empty-state">
+                    Loading family members...
+                </p>
+
+            </div>
+
+        </section>
+
+
+        <!-- ALERT HISTORY -->
+        <section class="card">
+
+            <div class="section-heading">
+                <div>
+                    <span class="section-label">NOTIFICATIONS</span>
+                    <h2>Alert History</h2>
+                    <p class="muted">
+                        View recorded routine alerts.
+                    </p>
+                </div>
+            </div>
+
+            <div id="alertList" class="alert-list">
+
+                <p class="empty-state">
+                    Loading alerts...
+                </p>
+
+            </div>
+
+        </section>
+
+
+        <!-- FOOTER -->
+        <footer class="footer">
+            <p>
+                Elderly Routine Monitor
+                <span> | </span>
+                Supporting safe and healthy daily routines
+            </p>
+        </footer>
+
+    </main>
+
+
+    <!-- JAVASCRIPT -->
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+
+</body>
+</html>
